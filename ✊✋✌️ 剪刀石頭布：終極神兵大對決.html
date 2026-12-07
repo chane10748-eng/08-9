@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<!-- saved from url=(0039)https://chane10748-eng.github.io/90809/ -->
+<html lang="zh-Hant-TW"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✊✋✌️ 剪刀石頭布：終極神兵大對決</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --gold: #fbbf24;
+            --gold-glow: rgba(251, 191, 36, 0.45);
+            --magic: #a855f7;
+            --magic-glow: rgba(168, 85, 247, 0.45);
+            --primary: #38bdf8;
+            --win: #22c55e;
+            --lose: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg-dark) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 760px;
+            background: rgba(30, 41, 59, 0.94);
+            backdrop-filter: blur(12px);
+            border: 2px solid var(--card-border);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 8px;
+        }
+
+        .sound-toggle {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .sound-toggle:hover {
+            border-color: var(--primary);
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .header h1 {
+            font-size: 1.95rem;
+            background: linear-gradient(90deg, #38bdf8, #fbbf24, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .player-input-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            background: rgba(15, 23, 42, 0.65);
+            padding: 12px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+        }
+        .player-input-box label {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .player-input-box input {
+            background: var(--card-bg);
+            border: 1px solid var(--primary);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            width: 165px;
+            text-align: center;
+            outline: none;
+        }
+
+        .weapons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        @media (max-width: 600px) {
+            .weapons-grid { grid-template-columns: 1fr; }
+        }
+
+        .weapon-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid var(--card-border);
+            border-radius: 18px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .weapon-card:hover {
+            transform: translateY(-4px);
+        }
+        .weapon-card.gold.selected {
+            border-color: var(--gold);
+            box-shadow: 0 0 25px var(--gold-glow);
+            background: rgba(251, 191, 36, 0.09);
+        }
+        .weapon-card.magic.selected {
+            border-color: var(--magic);
+            box-shadow: 0 0 25px var(--magic-glow);
+            background: rgba(168, 85, 247, 0.09);
+        }
+        .weapon-icon {
+            font-size: 2.6rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .weapon-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .gold .weapon-title { color: var(--gold); }
+        .magic .weapon-title { color: var(--magic); }
+        .weapon-desc {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .gold .badge { background: rgba(251, 191, 36, 0.2); color: var(--gold); }
+        .magic .badge { background: rgba(168, 85, 247, 0.2); color: var(--magic); }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #0f172a;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: transform 0.15s;
+            box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.45);
+        }
+        .btn-primary:hover { transform: scale(1.02); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 14px 20px;
+            border-radius: 18px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 18px;
+        }
+        .score-box {
+            text-align: center;
+            flex: 1;
+        }
+        .score-name {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .score-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #334155;
+            transition: all 0.3s ease;
+        }
+        .dot.player-win {
+            background: var(--win);
+            box-shadow: 0 0 10px var(--win);
+        }
+        .dot.cpu-win {
+            background: var(--lose);
+            box-shadow: 0 0 10px var(--lose);
+        }
+        .round-badge {
+            background: #334155;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.95rem;
+        }
+
+        .arena {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, rgba(15, 23, 42, 0.75) 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px 16px;
+            margin-bottom: 16px;
+        }
+        .fighter {
+            text-align: center;
+            width: 130px;
+        }
+        .hand-display {
+            font-size: 4.5rem;
+            height: 96px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .shaking {
+            animation: shakeHand 0.35s infinite;
+        }
+        @keyframes shakeHand {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(-10deg); }
+        }
+        .vs-text {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .skill-banner {
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin-bottom: 16px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.98rem;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid transparent;
+            transition: all 0.25s;
+        }
+        .skill-banner.crit {
+            background: rgba(251, 191, 36, 0.2);
+            border-color: var(--gold);
+            color: var(--gold);
+            animation: pulseGlow 0.5s ease;
+        }
+        .skill-banner.shield {
+            background: rgba(168, 85, 247, 0.22);
+            border-color: var(--magic);
+            color: #d8b4fe;
+            animation: pulseGlow 0.5s ease;
+        }
+        .skill-banner.win { color: var(--win); border-color: rgba(34, 197, 94, 0.45); }
+        .skill-banner.lose { color: var(--lose); border-color: rgba(239, 68, 68, 0.45); }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .controls-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .hand-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .hand-btn {
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 16px;
+            padding: 12px 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .hand-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #273549;
+            transform: translateY(-3px);
+        }
+        .hand-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .hand-btn span.emoji { font-size: 2.1rem; }
+        .hand-btn span.label { font-weight: bold; font-size: 0.95rem; }
+
+        .auto-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 500px) {
+            .auto-group { grid-template-columns: 1fr; }
+        }
+
+        .auto-btn {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px dashed var(--primary);
+            color: var(--primary);
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .auto-btn.rush {
+            background: rgba(251, 191, 36, 0.14);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .auto-btn:hover:not(:disabled) { filter: brightness(1.2); }
+        .auto-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .battle-log {
+            margin-top: 16px;
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 12px;
+            padding: 12px;
+            height: 110px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            border: 1px solid var(--card-border);
+        }
+        .log-item {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+        }
+
+        .result-box {
+            text-align: center;
+            padding: 16px 0;
+        }
+        .result-trophy {
+            font-size: 4.8rem;
+            margin-bottom: 10px;
+            display: block;
+            animation: bounce 1s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+        .achievement-tag {
+            display: inline-block;
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .result-title {
+            font-size: 1.85rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .result-score {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-secondary {
+            flex: 1;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            background: #334155;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="top-bar">
+        <button class="sound-toggle" id="sound-btn" onclick="toggleSound()">🔊 音效：開啟</button>
+    </div>
+
+    <div id="setup-screen" class="screen active">
+        <div class="header">
+            <h1>⚔️ 剪刀石頭布：終極神兵大對決</h1>
+            <p>五勝制奇幻競技場 • 選擇你的專屬神兵並觸發逆轉神技！</p>
+        </div>
+
+        <div class="player-input-box">
+            <label for="player-name">冒險者稱號：</label>
+            <input type="text" id="player-name" value="羅晨瑀" maxlength="10">
+        </div>
+
+        <div class="weapons-grid">
+            <div class="weapon-card gold selected" onclick="selectWeapon('gold')" id="card-gold">
+                <span class="badge">被動技能 • 20% 觸發</span>
+                <span class="weapon-icon">⌨️</span>
+                <div class="weapon-title">1. 黃金鍵盤</div>
+                <div class="weapon-desc">
+                    <strong>【程式暴擊】</strong><br>
+                    當雙方出拳<strong>平手</strong>時，有 20% 機率駭入系統，直接強行奪下該回合分數！
+                </div>
+            </div>
+
+            <div class="weapon-card magic" onclick="selectWeapon('magic')" id="card-magic">
+                <span class="badge">被動技能 • 20% 觸發</span>
+                <span class="weapon-icon">🪄</span>
+                <div class="weapon-title">2. 魔法魔杖</div>
+                <div class="weapon-desc">
+                    <strong>【魔法護盾】</strong><br>
+                    當這回合<strong>輸掉</strong>時，有 20% 機率展開結界完美抵消傷害，電腦不計分！
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="startGame()">🚀 裝備完成，進入五勝制競技場！</button>
+    </div>
+
+    <div id="battle-screen" class="screen">
+        <div class="scoreboard">
+            <div class="score-box">
+                <div class="score-name" id="display-player-name">👤 羅晨瑀</div>
+                <div style="font-size: 0.8rem; color: var(--gold);" id="display-weapon">⌨️ 黃金鍵盤</div>
+                <div class="score-dots" id="player-dots">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                </div>
+            </div>
+
+            <div class="round-badge" id="round-display">第 1 回合</div>
+
+            <div class="score-box">
+                <div class="score-name">🤖 終極電腦</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">AI 演算法核心</div>
+                <div class="score-dots" id="cpu-dots">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="arena">
+            <div class="fighter">
+                <div class="hand-display" id="player-hand">✊</div>
+                <div style="font-weight: bold; color: var(--primary);" id="arena-player-label">羅晨瑀</div>
+            </div>
+            <div class="vs-text">VS</div>
+            <div class="fighter">
+                <div class="hand-display" id="cpu-hand">✊</div>
+                <div style="font-weight: bold; color: var(--lose);">終極電腦</div>
+            </div>
+        </div>
+
+        <div class="skill-banner" id="status-banner">
+            系統廣播：先獲得 5 勝的一方就是最終贏家！請選擇出拳！
+        </div>
+
+        <div class="controls-area">
+            <div class="hand-buttons">
+                <button class="hand-btn" onclick="playRound('剪刀')">
+                    <span class="emoji">✌️</span>
+                    <span class="label">剪刀</span>
+                </button>
+                <button class="hand-btn" onclick="playRound('石頭')">
+                    <span class="emoji">✊</span>
+                    <span class="label">石頭</span>
+                </button>
+                <button class="hand-btn" onclick="playRound('布')">
+                    <span class="emoji">✋</span>
+                    <span class="label">布</span>
+                </button>
+            </div>
+            <div class="auto-group">
+                <button class="auto-btn" onclick="playAutoRound()">
+                    🎲 隨機出拳 1 次
+                </button>
+                <button class="auto-btn rush" onclick="startFullAutoMatch()">
+                    ⚡ 全自動連戰到底（原版體驗）
+                </button>
+            </div>
+        </div>
+
+        <div class="battle-log" id="battle-log"></div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <div class="result-box">
+            <span class="result-trophy" id="result-icon">🏆</span>
+            <div class="achievement-tag" id="achievement-badge">🏅 稱號：神兵駕馭者</div>
+            <div class="result-title" id="result-title">恭喜獲得最終勝利！</div>
+            <div class="result-score" id="result-score">最終比數 5 : 2</div>
+            <p style="color: #cbd5e1; margin-bottom: 24px;" id="result-msg"></p>
+            <div class="btn-group">
+                <button class="btn-secondary" onclick="backToSetup()">🔄 更換神兵利器</button>
+                <button class="btn-primary" style="flex: 2;" onclick="restartSameWeapon()">⚔️ 原裝備再戰一局！</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let soundEnabled = true;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+
+    function playTone(freq, type, duration, delay = 0) {
+        if (!soundEnabled || !audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    const sfx = {
+        click: () => playTone(520, 'sine', 0.08),
+        win: () => { playTone(523, 'triangle', 0.12, 0); playTone(659, 'triangle', 0.18, 0.1); },
+        lose: () => { playTone(260, 'sawtooth', 0.15, 0); playTone(195, 'sawtooth', 0.22, 0.12); },
+        crit: () => { playTone(587, 'square', 0.08, 0); playTone(880, 'square', 0.1, 0.07); playTone(1174, 'square', 0.2, 0.14); },
+        shield: () => { playTone(440, 'sine', 0.15, 0); playTone(660, 'sine', 0.25, 0.1); },
+        champion: () => {
+            [523, 659, 784, 1046].forEach((f, i) => playTone(f, 'triangle', 0.2, i * 0.12));
+        }
+    };
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-btn').textContent = soundEnabled ? "🔊 音效：開啟" : "🔇 音效：靜音";
+        if (soundEnabled) sfx.click();
+    }
+
+    let playerName = "羅晨瑀";
+    let selectedWeapon = "gold";
+    let playerWins = 0;
+    let cpuWins = 0;
+    let roundNum = 1;
+    let skillTriggerCount = 0;
+    let isAnimating = false;
+    let isFullAuto = false;
+
+    const handEmojis = { "剪刀": "✌️", "石頭": "✊", "布": "✋" };
+    const options = ["剪刀", "石頭", "布"];
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function selectWeapon(type) {
+        sfx.click();
+        selectedWeapon = type;
+        document.getElementById('card-gold').classList.toggle('selected', type === 'gold');
+        document.getElementById('card-magic').classList.toggle('selected', type === 'magic');
+    }
+
+    function startGame() {
+        sfx.click();
+        const inputName = document.getElementById('player-name').value.trim();
+        playerName = inputName || "羅晨瑀";
+
+        document.getElementById('display-player-name').textContent = `👤 ${playerName}`;
+        document.getElementById('arena-player-label').textContent = playerName;
+
+        const weaponEl = document.getElementById('display-weapon');
+        if (selectedWeapon === 'gold') {
+            weaponEl.textContent = "⌨️ 黃金鍵盤 (平手20%暴擊)";
+            weaponEl.style.color = "var(--gold)";
+        } else {
+            weaponEl.textContent = "🪄 魔法魔杖 (戰敗20%護盾)";
+            weaponEl.style.color = "#d8b4fe";
+        }
+
+        resetMatchData();
+        showScreen('battle-screen');
+    }
+
+    function resetMatchData() {
+        playerWins = 0;
+        cpuWins = 0;
+        roundNum = 1;
+        skillTriggerCount = 0;
+        isAnimating = false;
+        isFullAuto = false;
+
+        updateScoreboard();
+        document.getElementById('player-hand').textContent = "✊";
+        document.getElementById('cpu-hand').textContent = "✊";
+
+        const banner = document.getElementById('status-banner');
+        banner.className = "skill-banner";
+        banner.textContent = `歡迎勇敢的冒險者【${playerName}】！請出拳迎接五勝制挑戰！`;
+
+        document.getElementById('battle-log').innerHTML = "";
+        addLog(`=== 系統廣播：冒險者【${playerName}】裝備神兵進入競技場 ===`);
+        toggleButtons(false);
+    }
+
+    function updateScoreboard() {
+        document.getElementById('round-display').textContent = `第 ${roundNum} 回合`;
+        document.querySelectorAll('#player-dots .dot').forEach((dot, idx) => {
+            dot.classList.toggle('player-win', idx < playerWins);
+        });
+        document.querySelectorAll('#cpu-dots .dot').forEach((dot, idx) => {
+            dot.classList.toggle('cpu-win', idx < cpuWins);
+        });
+    }
+
+    function toggleButtons(disabled) {
+        document.querySelectorAll('.hand-btn, .auto-btn').forEach(btn => {
+            btn.disabled = disabled;
+        });
+    }
+
+    function addLog(text) {
+        const logBox = document.getElementById('battle-log');
+        const item = document.createElement('div');
+        item.className = 'log-item';
+        item.textContent = text;
+        logBox.prepend(item);
+    }
+
+    function playAutoRound() {
+        const randomChoice = options[Math.floor(Math.random() * options.length)];
+        playRound(randomChoice);
+    }
+
+    function startFullAutoMatch() {
+        if (isAnimating || playerWins >= 5 || cpuWins >= 5) return;
+        isFullAuto = true;
+        playAutoRound();
+    }
+
+    function playRound(playerChoice) {
+        if (isAnimating || playerWins >= 5 || cpuWins >= 5) return;
+        isAnimating = true;
+        toggleButtons(true);
+        sfx.click();
+
+        const pHandEl = document.getElementById('player-hand');
+        const cHandEl = document.getElementById('cpu-hand');
+        const banner = document.getElementById('status-banner');
+
+        pHandEl.textContent = "✊";
+        cHandEl.textContent = "✊";
+        pHandEl.classList.add('shaking');
+        cHandEl.classList.add('shaking');
+        banner.className = "skill-banner";
+        banner.textContent = isFullAuto ? "⚡ 全自動連戰進行中..." : "剪刀、石頭、布……！";
+
+        const animTime = isFullAuto ? 280 : 450;
+
+        setTimeout(() => {
+            pHandEl.classList.remove('shaking');
+            cHandEl.classList.remove('shaking');
+
+            const cpuChoice = options[Math.floor(Math.random() * options.length)];
+            pHandEl.textContent = handEmojis[playerChoice];
+            cHandEl.textContent = handEmojis[cpuChoice];
+
+            let resultText = "";
+            let bannerClass = "skill-banner";
+
+            if (playerChoice === cpuChoice) {
+                if (selectedWeapon === 'gold' && Math.random() < 0.20) {
+                    playerWins++;
+                    skillTriggerCount++;
+                    sfx.crit();
+                    bannerClass = "skill-banner crit";
+                    resultText = `⚡ 觸發【黃金鍵盤】程式暴擊！平手變勝利，${playerName} 強行奪下 1 分！`;
+                    addLog(`[第${roundNum}回合] 雙方皆出${playerChoice} → ⚡程式暴擊奪分！ (${playerWins}:${cpuWins})`);
+                } else {
+                    resultText = `🤝 雙方都出了【${playerChoice}】，平手！沒有人得分。`;
+                    addLog(`[第${roundNum}回合] 雙方皆出${playerChoice} → 平手 (${playerWins}:${cpuWins})`);
+                }
+            } else if (
+                (playerChoice === "剪刀" && cpuChoice === "布") ||
+                (playerChoice === "石頭" && cpuChoice === "剪刀") ||
+                (playerChoice === "布" && cpuChoice === "石頭")
+            ) {
+                playerWins++;
+                sfx.win();
+                bannerClass = "skill-banner win";
+                resultText = `🎉 ${playerName} 的【${playerChoice}】擊敗了電腦的【${cpuChoice}】，贏得這回合！`;
+                addLog(`[第${roundNum}回合] ${playerName}(${playerChoice}) 勝 電腦(${cpuChoice}) (${playerWins}:${cpuWins})`);
+            } else {
+                if (selectedWeapon === 'magic' && Math.random() < 0.20) {
+                    skillTriggerCount++;
+                    sfx.shield();
+                    bannerClass = "skill-banner shield";
+                    resultText = `🛡️ 觸發【魔法魔杖】魔法護盾！完美抵消電腦【${cpuChoice}】的進攻，電腦不計分！`;
+                    addLog(`[第${roundNum}回合] 電腦(${cpuChoice}) 壓制 ${playerName}(${playerChoice}) → 🛡️護盾抵消！ (${playerWins}:${cpuWins})`);
+                } else {
+                    cpuWins++;
+                    sfx.lose();
+                    bannerClass = "skill-banner lose";
+                    resultText = `💥 電腦出了【${cpuChoice}】克制了你的【${playerChoice}】，這回合電腦贏了！`;
+                    addLog(`[第${roundNum}回合] 電腦(${cpuChoice}) 勝 ${playerName}(${playerChoice}) (${playerWins}:${cpuWins})`);
+                }
+            }
+
+            banner.className = bannerClass;
+            banner.textContent = resultText;
+            roundNum++;
+            updateScoreboard();
+
+            if (playerWins === 5 || cpuWins === 5) {
+                isFullAuto = false;
+                setTimeout(showFinalResult, 950);
+            } else {
+                isAnimating = false;
+                if (isFullAuto) {
+                    setTimeout(playAutoRound, 320);
+                } else {
+                    toggleButtons(false);
+                }
+            }
+        }, animTime);
+    }
+
+    function showFinalResult() {
+        const iconEl = document.getElementById('result-icon');
+        const badgeEl = document.getElementById('achievement-badge');
+        const titleEl = document.getElementById('result-title');
+        const scoreEl = document.getElementById('result-score');
+        const msgEl = document.getElementById('result-msg');
+
+        if (playerWins === 5) {
+            sfx.champion();
+            iconEl.textContent = "🏆";
+            titleEl.textContent = `恭喜 ${playerName} 成為剪刀石頭布大師！`;
+            titleEl.style.color = "var(--gold)";
+
+            if (cpuWins === 0) {
+                badgeEl.textContent = "👑 傳說稱號：5:0 零封戰神";
+            } else if (skillTriggerCount >= 2) {
+                badgeEl.textContent = `✨ 稀有稱號：神兵天選之人（觸發 ${skillTriggerCount} 次神技）`;
+            } else {
+                badgeEl.textContent = "🏅 榮譽稱號：競技場征服者";
+            }
+
+            scoreEl.textContent = `最終戰績：${playerWins} 勝 : ${cpuWins} 敗（共歷經 ${roundNum - 1} 回合）`;
+            msgEl.textContent = "神兵利器與絕佳運氣的完美結合，成功擊潰終極電腦！";
+        } else {
+            sfx.lose();
+            iconEl.textContent = "💻";
+            badgeEl.textContent = "🛡️ 稱號：越戰越勇的挑戰者";
+            titleEl.textContent = "很可惜，電腦獲得了最終勝利！";
+            titleEl.style.color = "var(--lose)";
+            scoreEl.textContent = `最終戰績：${playerWins} 勝 : ${cpuWins} 敗（共歷經 ${roundNum - 1} 回合）`;
+            msgEl.textContent = `感謝冒險者 ${playerName} 的挑戰，調整策略再來一次吧！`;
+        }
+
+        showScreen('result-screen');
+    }
+
+    function restartSameWeapon() {
+        sfx.click();
+        resetMatchData();
+        showScreen('battle-screen');
+    }
+
+    function backToSetup() {
+        sfx.click();
+        showScreen('setup-screen');
+    }
+</script>
+
+
+</body></html>

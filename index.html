@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d1b">
+<title>羅晨瑀的遊戲基地</title>
+<style>
+:root{color-scheme:dark;--bg:#090d1b;--panel:#111a30;--panel2:#172440;--text:#f4f7ff;--muted:#a7b3ce;--cyan:#58e6ff;--purple:#a98bff;--pink:#ff6eb4;--line:#8ca8e52b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--text);background:radial-gradient(ellipse at 12% 8%,#253a70 0,transparent 34%),radial-gradient(ellipse at 90% 70%,#3b205d 0,transparent 32%),var(--bg);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.17;background-image:linear-gradient(#8ba9ff12 1px,transparent 1px),linear-gradient(90deg,#8ba9ff12 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.wrap{width:min(1080px,calc(100% - 36px));margin:auto;position:relative}
+header{padding:54px 0 34px;text-align:center}
+.kicker{display:inline-flex;align-items:center;gap:9px;color:var(--cyan);font-size:.78rem;font-weight:900;letter-spacing:.22em;text-transform:uppercase}
+.kicker:before,.kicker:after{content:"";height:1px;width:34px;background:linear-gradient(90deg,transparent,var(--cyan))}
+h1{font-size:clamp(2.1rem,6vw,4.1rem);line-height:1.12;margin:16px 0 12px;font-weight:950;letter-spacing:.03em;text-shadow:0 0 30px #65dfff55}
+h1 span{background:linear-gradient(90deg,#fff,var(--cyan),#c4a3ff);color:transparent;background-clip:text}
+.subtitle{color:var(--muted);margin:0;font-size:1.02rem}
+.status{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.pill{border:1px solid var(--line);background:#111a30b8;padding:7px 12px;border-radius:999px;color:#c8d6f5;font-size:.8rem}
+.pill b{color:var(--cyan)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:24px 0 16px}
+.section-head h2{margin:0;font-size:1.35rem;letter-spacing:.04em}
+.section-head p{margin:0;color:var(--muted);font-size:.88rem}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-bottom:38px}
+.game-card{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:390px;border-radius:25px;border:1px solid var(--line);background:linear-gradient(145deg,#182747ed,#10182bed 72%);box-shadow:0 20px 55px #0005;transition:transform .25s,border-color .25s,box-shadow .25s}
+.game-card:hover{transform:translateY(-7px);border-color:#72e6ff8c;box-shadow:0 24px 65px #0008,0 0 32px #5be4ff16}
+.game-card:after{content:"";position:absolute;width:250px;height:250px;border-radius:50%;right:-90px;top:-105px;background:var(--glow);filter:blur(2px);opacity:.14;pointer-events:none}
+.art{height:178px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 55%,var(--glow),transparent 58%),linear-gradient(135deg,#1d3155,#10182b)}
+.art:before,.art:after{content:"";position:absolute;border:1px solid #ffffff18;border-radius:50%;width:180px;height:180px;transform:rotate(-24deg) scaleX(1.55)}
+.art:after{width:130px;height:130px;transform:rotate(32deg) scaleX(1.5)}
+.art-icon{font-size:5rem;z-index:1;filter:drop-shadow(0 12px 16px #0008);animation:float 3.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+.card-content{padding:22px 23px 23px;display:flex;flex:1;flex-direction:column;position:relative;z-index:1}
+.tag{font-size:.72rem;letter-spacing:.13em;color:var(--cyan);font-weight:900}
+.card-content h3{font-size:1.45rem;margin:8px 0 9px}
+.card-content p{color:var(--muted);line-height:1.7;margin:0 0 20px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.meta span{font-size:.75rem;color:#d4def5;background:#ffffff0c;border:1px solid #ffffff12;border-radius:8px;padding:5px 9px}
+.play{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;color:#071322;font-weight:950;padding:13px 16px;border-radius:13px;background:linear-gradient(100deg,var(--cyan),#a5b6ff);box-shadow:0 8px 25px #58e6ff20;transition:filter .2s,transform .2s}
+.play:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.play .arrow{font-size:1.2rem;transition:transform .2s}.play:hover .arrow{transform:translateX(5px)}
+.dice{--glow:#a98bff}.rps{--glow:#58e6ff}
+footer{border-top:1px solid var(--line);padding:20px 0 30px;text-align:center;color:#8190b0;font-size:.8rem}
+footer strong{color:#c6d6f5}
+@media(max-width:700px){header{padding:42px 0 24px}.games{grid-template-columns:1fr;gap:16px}.game-card{min-height:0}.art{height:155px}.section-head{align-items:start;flex-direction:column;gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">PLAYER ONE · GAME LOBBY</div>
+  <h1><span>羅晨瑀</span>的遊戲基地</h1>
+  <p class="subtitle">歡迎來到專屬遊戲大廳，選擇你的挑戰，準備開戰！</p>
+  <div class="status"><span class="pill">🟢 <b>系統就緒</b></span><span class="pill">🎮 目前收錄 <b>2 款遊戲</b></span><span class="pill">✨ HAVE FUN!</span></div>
+</header>
+<section aria-labelledby="games-title">
+  <div class="section-head"><h2 id="games-title">▸ 遊戲選單 / GAME SELECT</h2><p>選擇一張遊戲卡片，立即開始冒險。</p></div>
+  <div class="games">
+    <article class="game-card rps">
+      <div class="art" aria-hidden="true"><div class="art-icon">✊ ✌️ ✋</div></div>
+      <div class="card-content">
+        <div class="tag">01 / CLASSIC BATTLE</div>
+        <h3>猜拳終極大對決</h3>
+        <p>出拳決勝負！和電腦展開刺激的剪刀、石頭、布對戰，猜中對手的節奏，搶下勝利吧！</p>
+        <div class="meta"><span>🧠 策略反應</span><span>⚔️ 人機對戰</span><span>🏆 挑戰勝利</span></div>
+        <a class="play" href="rps.html">開始遊玩 <span class="arrow">➜</span></a>
+      </div>
+    </article>
+    <article class="game-card dice">
+      <div class="art" aria-hidden="true"><div class="art-icon">🎲 🎲</div></div>
+      <div class="card-content">
+        <div class="tag">02 / LUCKY DICE</div>
+        <h3>擲雙骰子大對決</h3>
+        <p>命運就在骰子落下的瞬間！擲出兩顆骰子，比拚點數與手氣，看看誰能成為骰王！</p>
+        <div class="meta"><span>🎲 隨機挑戰</span><span>🍀 比拚手氣</span><span>👑 爭奪骰王</span></div>
+        <a class="play" href="dice.html">開始遊玩 <span class="arrow">➜</span></a>
+      </div>
+    </article>
+  </div>
+</section>
+<footer>POWERED BY <strong>PLAYER ONE</strong> · 每一次遊玩，都是新的傳說。</footer>
+</div>
+</body>
+</html>
